@@ -50,6 +50,12 @@ The design favors deterministic, fast local reproduction. The concurrency tests 
 
 An exhausted item or reuse of a key with a different payload gives HTTP 409. Invalid cart values give HTTP 422. The API rejects unknown fields, duplicate JSON keys and quantities encoded as booleans. All fixtures are synthetic.
 
+### Why API-03 splits a request
+
+A Windows run intermittently lost the response to an invalid request. The server had enough information in the headers to reject it, then closed the socket while the body was still arriving. The client sometimes saw a connection reset instead of the expected error.
+
+For the 403, 413 and 415 cases, the test sends headers, waits until a response is readable, then finishes sending the body. It checks the original status and JSON code without retrying. The server responds immediately and discards late bytes for at most one second or 16 KiB. The JSON input limit stays at 8 KiB. This is a small loopback fixture with one request per connection.
+
 ## Interpreting failures
 
 1. Read the earliest failed assertion and its actual value. A screenshot preserves browser state at the failure.

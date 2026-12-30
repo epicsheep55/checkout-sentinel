@@ -47,7 +47,7 @@ def test_envelope(api, expect):
         ({"raw": b"{}", "origin": "http://127.0.0.1:0"}, 403, "INVALID_ORIGIN"),
     ]
     for request, code, error in cases:
-        result = api.ask("/api/quote", **request)
+        result = api.ask("/api/quote", wait_for_rejection=code in (403, 413, 415), **request)
         expect(error, [result.status, result.data.get("error")], [code, error])
 
 

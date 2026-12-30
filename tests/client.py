@@ -4,6 +4,7 @@ import json
 import re
 from dataclasses import dataclass
 from http.client import HTTPConnection
+from select import select
 
 
 def fixture_port(url: str) -> int:
@@ -32,6 +33,7 @@ class API:
         raw: bytes | None = None,
         media_type: str = "application/json",
         origin: str | None = None,
+        wait_for_rejection: bool = False,
     ) -> Result:
         headers = {"Content-Type": media_type}
         if key:
@@ -42,7 +44,17 @@ class API:
             raw = json.dumps(body).encode()
         conn = HTTPConnection("127.0.0.1", self.port, timeout=4)
         try:
-            conn.request("GET" if raw is None else "POST", path, body=raw, headers=headers)
+            if wait_for_rejection:
+                # Model a body still in transit when the server rejects the headers.
+                # Wait for actual socket readiness instead of guessing a delay.
+                assert raw is not None
+                headers["Content-Length"] = str(len(raw))
+                conn.request("POST", path, headers=headers)
+                if not select([conn.sock], [], [], 4)[0]:
+                    raise AssertionError("Expected rejection before the request body arrived")
+                conn.send(raw)
+            else:
+                conn.request("GET" if raw is None else "POST", path, body=raw, headers=headers)
             response = conn.getresponse()
             return Result(response.status, json.loads(response.read()))
         finally:
