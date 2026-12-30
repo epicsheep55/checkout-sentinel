@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf9f3">
+  <title>Fold Supply · Checkout lab</title>
+  <link rel="icon" href="/objects.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/shop.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wordmark">
+      <svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true"><use href="/objects.svg#fold"></use></svg>
+      Fold Supply
+    </div>
+    <span class="environment" id="mode">Sandbox</span>
+    <a href="#bag" class="bag-link">
+      <svg width="19" height="21" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 7h14l1.5 13h-17L3 7Z"/><path d="M6 9V5a4 4 0 0 1 8 0v4"/>
+      </svg>
+      Bag <span id="bag-count" data-test="count" aria-live="polite">0</span>
+    </a>
+  </header>
+  <main>
+    <section aria-labelledby="collection">
+      <p class="eyebrow"><span></span> Collection 01 &nbsp; / &nbsp; The workroom</p>
+      <h1 id="collection">Small desk <em>rituals.</em></h1>
+      <p class="lead">Three useful objects, made for slower mornings.</p>
+      <div id="products" aria-label="Products" aria-busy="true"></div>
+      <noscript>This local demo needs JavaScript to calculate totals and place test orders.</noscript>
+      <div class="offer">
+        <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2 3h10l10 10-9 9L2 11Z"/><circle cx="7.5" cy="8" r="1.6"/>
+        </svg>
+        <div><strong>15% off your desk setup</strong><br>Enter <b>DESK15</b> in your bag. Free shipping at $50 after discounts.</div>
+      </div>
+    </section>
+
+    <section id="bag" aria-labelledby="bag-title" tabindex="-1">
+      <h2 id="bag-title">Your bag</h2>
+      <div id="cart">
+        <div id="lines" data-test="lines"></div>
+        <div id="empty" data-test="empty">Your bag is empty. Add an object to start.</div>
+        <form id="promo-form">
+          <label for="promo">Promo code</label>
+          <div class="row">
+            <input id="promo" data-test="promo" placeholder="Enter code" maxlength="20" autocomplete="off" spellcheck="false">
+            <button id="apply" data-test="apply" type="submit" disabled>Apply</button>
+          </div>
+        </form>
+        <div id="promo-active" hidden>
+          <span>DESK15 applied</span>
+          <button id="remove" data-test="remove" type="button">Remove</button>
+        </div>
+        <dl aria-live="polite">
+          <div><dt>Subtotal</dt><dd data-test="subtotal" id="subtotal">$0.00</dd></div>
+          <div id="saving-row" hidden><dt>Discount · 15%</dt><dd data-test="discount" id="discount"></dd></div>
+          <div><dt>Shipping</dt><dd data-test="shipping" id="shipping">—</dd></div>
+          <div class="total"><dt>Total <small>USD</small></dt><dd data-test="total" id="total">$0.00</dd></div>
+        </dl>
+        <button id="place" class="primary" type="button" data-test="place" disabled>Place test order <span aria-hidden="true">→</span></button>
+        <p class="fine">Simulation only. No payment or personal data.</p>
+      </div>
+      <div id="receipt" data-test="receipt" hidden>
+        <div class="stamp" aria-hidden="true">✓</div>
+        <h3 id="thanks" tabindex="-1">Order recorded</h3>
+        <p class="fine">Test order · no payment collected</p>
+        <dl>
+          <div><dt>Receipt ID</dt><dd id="order" data-test="order"></dd></div>
+          <div><dt>Total</dt><dd id="paid" data-test="paid"></dd></div>
+          <div><dt>Result</dt><dd id="replay-state" data-test="replay-state"></dd></div>
+        </dl>
+        <p class="hint">Retry the same request to check that no second order is created.</p>
+        <button class="primary" type="button" id="replay" data-test="replay">Retry last request</button>
+        <button class="again" type="button" id="again" data-test="again">Start a new bag</button>
+      </div>
+      <p role="alert" id="error" data-test="error"></p>
+    </section>
+  </main>
+  <footer><span>Fold Supply &nbsp; / &nbsp; Fictional storefront</span><span>Checkout Sentinel · Local test fixture</span></footer>
+</body>
+</html>
