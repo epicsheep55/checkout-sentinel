@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
@@ -12,6 +16,64 @@ from sentinel.report import read_run, render
 from tests.client import fixture_port
 
 pytestmark = pytest.mark.report
+
+
+def test_record_refuses_unmarked_cases_only_after_deselection(tmp_path):
+    """An extra assertion must not share a mutant's expected exit code of 1."""
+    root = Path(__file__).resolve().parents[1]
+    copyfile(root / "tests" / "conftest.py", tmp_path / "conftest.py")
+    copyfile(root / "pyproject.toml", tmp_path / "pyproject.toml")
+    (tmp_path / "test_probe.py").write_text(
+        """import pytest
+
+@pytest.mark.case("API-07", "Stock case", "HTTP")
+def test_known(expect):
+    expect("Stock mismatch", 201, 409)
+
+def test_extra(mode):
+    assert mode != "stock"
+
+@pytest.mark.report
+def test_helper():
+    pass
+""",
+        encoding="utf-8",
+    )
+
+    def probe(*selection):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "--record",
+                "--fault",
+                "stock",
+                *selection,
+                "test_probe.py",
+            ],
+            env={
+                **os.environ,
+                "PYTHONPATH": str(root),
+                "PYTEST_ADDOPTS": "",
+                "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            },
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+
+    rejected = probe("-m", "not report")
+    assert rejected.returncode == pytest.ExitCode.USAGE_ERROR, rejected.stdout + rejected.stderr
+    assert "test_probe.py::test_extra" in rejected.stderr
+    assert "test_probe.py::test_helper" not in rejected.stderr
+    accepted = probe("-k", "not extra")
+    assert accepted.returncode == pytest.ExitCode.TESTS_FAILED, accepted.stdout + accepted.stderr
+    run = json.loads((tmp_path / "artifacts/stock/run.json").read_text(encoding="utf-8"))
+    assert [(case["id"], case["status"]) for case in run["cases"]] == [("API-07", "failed")]
 
 
 def recorded(mode):

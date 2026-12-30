@@ -4,13 +4,13 @@ A regression lab for three small checkout mistakes with expensive consequences. 
 
 The lab runs the same 20 cases against a clean shop and three deliberately broken versions. A run passes only when the baseline is clean and each fault produces its exact expected symptoms. Open the report to compare one case across all four runs.
 
-[Interactive sample](docs/index.html) · [Test design](docs/test-design.md) · [Defect walkthrough](docs/one-cent.md) · [Storefront](docs/store.png)
+[**Open the interactive demo ↗**](https://epicsheep55.github.io/checkout-sentinel/) · [Offline sample](docs/index.html) · [Test design](docs/test-design.md) · [Defect walkthrough](docs/one-cent.md) · [Storefront](docs/store.png)
 
 ![Recorded report with the expected and observed checkout totals, test list, fault comparison and a browser screenshot](docs/report.png)
 
 ## Inspect the evidence in a minute
 
-Download [docs/index.html](docs/index.html) using the **Download raw file** button in GitHub's file viewer. Open the saved file in your browser. The sample embeds genuine results and screenshots from a local run with synthetic products. It has no dependencies on a live test service.
+Open the [live report](https://epicsheep55.github.io/checkout-sentinel/) or download the raw [docs/index.html](docs/index.html) for offline use. The sample embeds genuine results and screenshots from a local run with synthetic products. It has no dependencies on a live test service.
 
 1. Open **Price rounding**, choose **UI-01** and enlarge the browser capture. The receipt preview is one cent too high.
 2. Open **Last unit**, select **HTTP** and inspect **API-07**. Six independent clients tried to reserve one item.
@@ -47,6 +47,10 @@ The first test command runs the reference store plus the evidence and viewer sel
 | See a deliberately failing Selenium check | `uv run python -m pytest --fault rounding tests/test_browser.py::test_coupon_rounding` |
 | Measure branch and line coverage for the shop | `uv run python -m pytest --cov=store --cov-branch --cov-report=term-missing` |
 | Check formatting and lint | `uv run ruff format --check .` and `uv run ruff check .` |
+
+### Test the published demos locally
+
+The [optional portfolio suite](examples/portfolio/README.md) applies the same Selenium approach to five self-contained pages. Ten checks exercise desktop and touch-emulated layouts, including changed totals, replays, filtering and file imports. The checkout regression run is self-contained and does not require the other repositories.
 
 ## Try the storefront
 

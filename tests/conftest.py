@@ -42,6 +42,24 @@ def pytest_sessionstart(session):
     config._sentinel_started = time.perf_counter()
 
 
+def pytest_collection_finish(session):
+    """Require a record for every selected scenario after all -k/-m deselection."""
+    if not session.config.getoption("--record"):
+        return
+    untracked = [
+        item.nodeid
+        for item in session.items
+        if item.get_closest_marker("report") is None and item.get_closest_marker("case") is None
+    ]
+    if untracked:
+        # Fault runs already expect exit 1. Use a distinct exit before any test
+        # runs so an untracked assertion can never hide behind a known mismatch.
+        raise pytest.UsageError(
+            "--record requires @pytest.mark.case on every selected non-report test.\n"
+            + "\n".join(untracked)
+        )
+
+
 def pytest_runtest_setup(item):
     marker = item.get_closest_marker("case")
     if marker:
