@@ -48,6 +48,7 @@ def pytest_runtest_setup(item):
         code, title, layer = marker.args
         row = {
             "id": code,
+            "nodeid": item.nodeid,
             "title": title,
             "layer": layer,
             "status": "passed",

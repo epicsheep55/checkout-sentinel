@@ -39,7 +39,8 @@ def test_stale_cart(page, api, expect):
     expect("Initial quote", page.read("total"), "$77.50")
     expect("Another buyer takes the lamp", api.buy({"lamp": 1}, "someone-else").status, 201)
     page.use("place")
-    expect("Checkout remains available for editing", page.read("count"), "2")
+    expect("Checkout after the last lamp sells", page.read("bag-title"), "Your bag")
+    expect("Both lines remain editable", page.read("count"), "2")
     expect(
         "Error explains the next step",
         page.read("error"),

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c101b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+  <title>Checkout Sentinel · Regression report</title>
+  <style>/* CSS */</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="icons">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6m10-16-6 6M4 20l6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+  <symbol id="i-clean" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8.5 11.5 2.5 2.5 5-5"/></symbol>
+  <symbol id="i-rounding" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M5 19 19 5"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></symbol>
+  <symbol id="i-stock" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zm0 0 9 5 9-5m-9 5v10M7 5l9 5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+</svg>
+<div class="layout">
+  <header>
+    <div class="brand">
+      <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+        <path d="m16 1 14 6v11q0 8-14 15Q2 26 2 18V7Z" fill="#486cff"/>
+        <path d="M2 7 16 1v32Q2 26 2 18Z" fill="#758eff"/>
+        <path d="m9 16 5 5 10-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Checkout Sentinel
+    </div>
+    <span class="caption product">Regression lab</span>
+    <button class="export" id="download" type="button"><svg class="icon"><use href="#i-export"/></svg>Export JSON</button>
+  </header>
+
+  <noscript>
+    <h1>Checkout regression</h1>
+    <p>Enable JavaScript for the interactive inspector and screenshots.</p>
+    <table><thead><tr><th>Run</th><th>ID</th><th>Case</th><th>Result</th><th>ms</th></tr></thead>
+      <tbody><!-- RESULTS --></tbody>
+    </table>
+  </noscript>
+
+  <main id="app" hidden>
+    <section class="top">
+      <div>
+        <p class="caption breadcrumb">Fold Supply &nbsp; / &nbsp; Test evidence</p>
+        <h1>Checkout regression</h1>
+        <p class="meta" id="meta"></p>
+      </div>
+      <div id="summary" class="summary"></div>
+    </section>
+    <nav id="runs" aria-label="Select recorded run"></nav>
+    <div id="gate" role="status"></div>
+    <div class="workspace">
+      <section class="explorer" id="explorer" aria-labelledby="cases">
+        <div class="section-heading">
+          <h2 id="cases">Test cases <span class="count" id="count"></span></h2>
+          <label class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="query" type="search" aria-label="Search test cases" placeholder="Find a case">
+          </label>
+        </div>
+        <div class="filters">
+          <div id="states" role="group" aria-label="Filter outcomes"></div>
+          <select id="layer" aria-label="Filter layer">
+            <option value="">All layers</option>
+            <option>Browser</option><option>HTTP</option><option>Rules</option>
+          </select>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+      <section class="inspector" id="inspector" aria-label="Selected case evidence" tabindex="-1">
+        <div id="details"></div>
+      </section>
+    </div>
+    <footer>
+      <span id="environment"></span>
+      <span>Local simulation · Recorded results</span>
+    </footer>
+  </main>
+</div>
+<dialog id="zoom" aria-label="Browser capture">
+  <div class="section-heading">
+    <strong id="capture-title">Browser capture</strong>
+    <button id="close" type="button" aria-label="Close enlarged screenshot" autofocus>
+      <svg class="icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <img id="large" alt="Browser at the first failing check">
+</dialog>
+<script id="data" type="application/json">/* DATA */</script>
+<script>/* JS */</script>
+</body>
+</html>
