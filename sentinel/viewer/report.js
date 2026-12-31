@@ -108,6 +108,7 @@ function inspect(){
   const detail = bad ? bad.label : t.error || (t.status === "skipped" ? "Skipped during this run." : "All recorded checks passed.");
   const replay = 'uv run python -m pytest -q --fault ' + run.mode + ' ' + (t.nodeid || "");
   byId("details").innerHTML =
+    '<button type="button" class="back" id="back">↑ Back to test cases</button>' +
     '<div class="detail-head">' + mark(t.status) + '<span class="' + (t.status==="passed"?"good":"bad") + '">' +
     esc(t.status.toUpperCase()) + '</span> · ' + esc(t.id) + ' · ' + esc(t.layer) +
     '<span class="duration">' + esc(elapsed(t.duration_ms)) + '</span></div>' +
@@ -122,7 +123,7 @@ function inspect(){
       '</code></div></div>').join("") + '</details>' +
     peers(t.id) + '<div class="repro caption">' + icon("code") + ' Reproduce locally</div>' +
     '<div class="command"><code id="command">' + esc(replay) + '</code><button type="button" id="copy" title="Copy command" aria-label="Copy command">' +
-    icon("copy") + '</button></div><button type="button" class="back" id="back">↑ Back to test cases</button>';
+    icon("copy") + '</button></div>';
 }
 
 function choose(r) {
@@ -182,8 +183,10 @@ byId("details").addEventListener("click", async event => {
     byId("zoom").showModal();
   }
   if (event.target.closest("#back")) {
+    const selected = byId("list").querySelector('[aria-pressed="true"]');
     byId("explorer").scrollIntoView();
-    byId("list").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    selected.scrollIntoView({block:"nearest"});
+    selected.focus({preventScroll:true});
   }
   const button = event.target.closest("#copy");
   if (button) {

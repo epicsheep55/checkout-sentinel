@@ -106,5 +106,30 @@ def test_mobile_report(mobile, viewer):
     mobile.find_element(By.CSS_SELECTOR, '[data-case="API-08"]').click()
     assert mobile.execute_script(bounds) == [390, 390]
     assert "test_retry_race" in mobile.find_element(By.ID, "command").text
-    mobile.find_element(By.ID, "back").click()
+    back = mobile.find_element(By.ID, "back")
+    assert back.rect["height"] >= 44
+    # Touch input needs the center of the actual control in the viewport.
+    mobile.execute_script("arguments[0].scrollIntoView({block:'center'})", back)
+    wait = WebDriverWait(mobile, 4)
+    wait.until(
+        lambda d: d.execute_script(
+            """
+            const b = arguments[0], r = b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+            """,
+            back,
+        )
+    )
+    back.click()
+    wait.until(
+        lambda d: d.execute_script(
+            """
+            const row = document.querySelector('#list [aria-pressed="true"]');
+            if (!row || row !== document.activeElement || row.dataset.case !== "API-08") return false;
+            const r = row.getBoundingClientRect();
+            return row.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+            """
+        ),
+        "Expected focus and a visible touch target on the selected API-08 row",
+    )
     assert mobile.switch_to.active_element.get_attribute("data-case") == "API-08"

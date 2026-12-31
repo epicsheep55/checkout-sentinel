@@ -156,7 +156,8 @@ td,th {padding:8px; text-align:left; border-bottom:1px solid var(--line);}
   .statline {margin:7px 0 9px;}
   .workspace {grid-template-columns:1fr}
   .list {max-height:335px;}
-  .back {display:block; margin-top:22px; color:var(--blue); text-decoration:underline; font-size:14px;}
+  .back {display:block; min-height:44px; margin:-8px 0 12px; color:var(--blue); font-size:14px; font-weight:600;}
+  .back:hover {text-decoration:underline;}
   #inspector,#explorer {scroll-margin-top:12px;}
 }
 @media(max-width:720px) {
@@ -413,6 +414,7 @@ function inspect(){
   const detail = bad ? bad.label : t.error || (t.status === "skipped" ? "Skipped during this run." : "All recorded checks passed.");
   const replay = 'uv run python -m pytest -q --fault ' + run.mode + ' ' + (t.nodeid || "");
   byId("details").innerHTML =
+    '<button type="button" class="back" id="back">↑ Back to test cases</button>' +
     '<div class="detail-head">' + mark(t.status) + '<span class="' + (t.status==="passed"?"good":"bad") + '">' +
     esc(t.status.toUpperCase()) + '</span> · ' + esc(t.id) + ' · ' + esc(t.layer) +
     '<span class="duration">' + esc(elapsed(t.duration_ms)) + '</span></div>' +
@@ -427,7 +429,7 @@ function inspect(){
       '</code></div></div>').join("") + '</details>' +
     peers(t.id) + '<div class="repro caption">' + icon("code") + ' Reproduce locally</div>' +
     '<div class="command"><code id="command">' + esc(replay) + '</code><button type="button" id="copy" title="Copy command" aria-label="Copy command">' +
-    icon("copy") + '</button></div><button type="button" class="back" id="back">↑ Back to test cases</button>';
+    icon("copy") + '</button></div>';
 }
 
 function choose(r) {
@@ -487,8 +489,10 @@ byId("details").addEventListener("click", async event => {
     byId("zoom").showModal();
   }
   if (event.target.closest("#back")) {
+    const selected = byId("list").querySelector('[aria-pressed="true"]');
     byId("explorer").scrollIntoView();
-    byId("list").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    selected.scrollIntoView({block:"nearest"});
+    selected.focus({preventScroll:true});
   }
   const button = event.target.closest("#copy");
   if (button) {
